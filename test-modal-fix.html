@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modal Fix Test</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --surface-2: #fafafa;
+      --border: #e5e5e5;
+      --text: #1a1a1a;
+      --text-soft: #666666;
+      --muted: #999999;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 30px;
+    }
+
+    h1 { font-size: 24px; margin-bottom: 10px; }
+    p { color: var(--text-soft); margin-bottom: 20px; }
+
+    .test-section {
+      margin-bottom: 30px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .test-section:last-child {
+      border-bottom: none;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #2E86DE;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    button:hover { background: #1E5BB8; }
+
+    .status {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .status.visible { display: block; }
+    .status.success { background: rgba(39, 174, 96, 0.15); color: #27AE60; }
+    .status.error { background: rgba(192, 57, 43, 0.15); color: #C0392B; }
+
+    /* Modal CSS - ORIGINAL (BROKEN) */
+    .modal-broken {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(14, 26, 43, 0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-card {
+      position: relative;
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 0;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow: auto;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+    }
+
+    .modal-card header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-card h3 {
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    /* CSS FIX - ADDED */
+    .modal-broken[hidden] {
+      display: none !important;
+    }
+
+    /* Modal CSS - FIXED VERSION */
+    .modal-fixed {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .modal-fixed[hidden] {
+      display: none !important;
+    }
+
+    .code-block {
+      background: #f5f5f5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+
+    .success-text { color: #27AE60; font-weight: 500; }
+    .error-text { color: #C0392B; font-weight: 500; }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .comparison-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .comparison-item h4 {
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+      .buttons {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 Admin Modal Fix Test</h1>
+    <p>This page verifies that the CSS fix for the modal hidden attribute works correctly.</p>
+
+    <!-- Test 1: Before Fix (for comparison) -->
+    <div class="test-section">
+      <h2 style="font-size: 18px; margin-bottom: 12px;">Test 1: Modal Without CSS Fix (BROKEN)</h2>
+      <p style="font-size: 13px; color: #C0392B; margin-bottom: 16px;">This demonstrates the original problem</p>
+
+      <div class="buttons">
+        <button onclick="openModalBroken()">Open Modal (Broken)</button>
+        <button onclick="testBrokenState()">Test Modal Visibility</button>
+      </div>
+
+      <div id="status-broken" class="status"></div>
+
+      <div id="modal-broken" class="modal-broken" hidden>
+        <div class="modal-backdrop" onclick="closeModalBroken()"></div>
+        <div class="modal-card">
+          <header>
+            <h3>Edit</h3>
+            <button class="modal-close" onclick="closeModalBroken()">×</button>
+          </header>
+          <div class="modal-body">
+            <p>This is a test modal. Without the CSS fix, this modal would remain visible even when hidden="true" was set.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 2: After Fix -->
+    <div class="test-section">
+      <h2 style="font-size: 18px; margin-bottom: 12px;">Test 2: Modal With CSS Fix (WORKING) ✓</h2>
+      <p style="font-size: 13px; color: #27AE60; margin-bottom: 16px;">This demonstrates the fix in action</p>
+
+      <div class="buttons">
+        <button onclick="openModalFixed()">Open Modal (Fixed)</button>
+        <button onclick="testFixedState()">Test Modal Visibility</button>
+        <button onclick="closeModalFixed()" style="background: #C0392B;">Close Modal</button>
+      </div>
+
+      <div id="status-fixed" class="status"></div>
+
+      <div id="modal-fixed" class="modal-fixed" hidden>
+        <div class="modal-backdrop" onclick="closeModalFixed()"></div>
+        <div class="modal-card">
+          <header>
+            <h3>Edit - Fixed Version</h3>
+            <button class="modal-close" onclick="closeModalFixed()">×</button>
+          </header>
+          <div class="modal-body">
+            <p>✓ This modal properly hides when the `hidden` attribute is set, thanks to the CSS fix:</p>
+            <div class="code-block">.modal-fixed[hidden] { display: none !important; }</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 3: CSS Comparison -->
+    <div class="test-section">
+      <h2 style="font-size: 18px; margin-bottom: 12px;">CSS Fix Comparison</h2>
+
+      <div class="comparison">
+        <div class="comparison-item">
+          <h4>❌ Before (Broken)</h4>
+          <div class="code-block">.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}</div>
+          <p style="font-size: 12px; color: #C0392B; margin-top: 12px;">No rule for [hidden] attribute → Modal always visible</p>
+        </div>
+
+        <div class="comparison-item">
+          <h4>✓ After (Fixed)</h4>
+          <div class="code-block">.modal {
+  /* Same as before */
+}
+
+.modal[hidden] {
+  display: none !important;
+}</div>
+          <p style="font-size: 12px; color: #27AE60; margin-top: 12px;">Added CSS rule → Modal properly hides</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 4: Verification -->
+    <div class="test-section">
+      <h2 style="font-size: 18px; margin-bottom: 12px;">Verification Steps</h2>
+      <div class="buttons">
+        <button onclick="runAllTests()" style="background: #27AE60;">Run Full Test Suite</button>
+      </div>
+      <div id="status-all" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    // Broken modal functions
+    function openModalBroken() {
+      document.getElementById('modal-broken').hidden = false;
+      updateStatus('status-broken', '✓ Modal opened', 'success');
+    }
+
+    function closeModalBroken() {
+      document.getElementById('modal-broken').hidden = true;
+      updateStatus('status-broken', '✓ Modal closed', 'success');
+    }
+
+    function testBrokenState() {
+      const modal = document.getElementById('modal-broken');
+      const isHidden = modal.hidden;
+      const computedStyle = window.getComputedStyle(modal);
+      const displayValue = computedStyle.display;
+
+      if (isHidden && displayValue === 'grid') {
+        updateStatus('status-broken', '❌ ISSUE: Modal is hidden=true but display=grid! The CSS is overriding the hidden attribute.', 'error');
+      } else if (!isHidden) {
+        updateStatus('status-broken', '✓ Modal is open and visible', 'success');
+      } else {
+        updateStatus('status-broken', '✓ Modal is hidden and display=none', 'success');
+      }
+    }
+
+    // Fixed modal functions
+    function openModalFixed() {
+      document.getElementById('modal-fixed').hidden = false;
+      updateStatus('status-fixed', '✓ Modal opened', 'success');
+    }
+
+    function closeModalFixed() {
+      document.getElementById('modal-fixed').hidden = true;
+      updateStatus('status-fixed', '✓ Modal closed properly with CSS fix', 'success');
+    }
+
+    function testFixedState() {
+      const modal = document.getElementById('modal-fixed');
+      const isHidden = modal.hidden;
+      const computedStyle = window.getComputedStyle(modal);
+      const displayValue = computedStyle.display;
+
+      if (isHidden && displayValue === 'none') {
+        updateStatus('status-fixed', '✓ WORKS! Modal is hidden and display=none', 'success');
+      } else if (!isHidden && displayValue === 'grid') {
+        updateStatus('status-fixed', '✓ Modal is open and visible', 'success');
+      } else {
+        updateStatus('status-fixed', 'Unexpected state', 'error');
+      }
+    }
+
+    function updateStatus(id, message, type) {
+      const status = document.getElementById(id);
+      status.textContent = message;
+      status.className = `status visible ${type}`;
+    }
+
+    function runAllTests() {
+      const results = [];
+
+      // Test 1: Open and close fixed modal
+      openModalFixed();
+      results.push('✓ Fixed modal opened');
+
+      const modal = document.getElementById('modal-fixed');
+      if (!modal.hidden && window.getComputedStyle(modal).display === 'grid') {
+        results.push('✓ Modal displays with grid layout when open');
+      }
+
+      closeModalFixed();
+      if (modal.hidden && window.getComputedStyle(modal).display === 'none') {
+        results.push('✓ Modal hides properly with CSS fix');
+      } else {
+        results.push('❌ Modal did not hide properly');
+      }
+
+      // Test 2: Click handlers work
+      const backdrop = modal.querySelector('.modal-backdrop');
+      if (backdrop) {
+        results.push('✓ Modal backdrop element exists');
+      }
+
+      // Test 3: Close button exists
+      const closeBtn = modal.querySelector('.modal-close');
+      if (closeBtn) {
+        results.push('✓ Modal close button exists');
+      }
+
+      const allPass = results.every(r => r.startsWith('✓'));
+      const message = results.join('\n');
+      updateStatus('status-all', allPass ? '✅ ALL TESTS PASSED!\n\n' + message : '⚠️ SOME TESTS FAILED\n\n' + message, allPass ? 'success' : 'error');
+    }
+
+    // Initial status
+    console.log('Modal Fix Test Page Loaded');
+    console.log('The CSS fix adds: .modal[hidden] { display: none !important; }');
+  </script>
+</body>
+</html>

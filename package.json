@@ -1,0 +1,19 @@
+{
+  "name": "joshvas-piano-studio",
+  "version": "1.0.0",
+  "description": "Joshva's Piano Studio - Music academy platform with admin CMS",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node tests/integration.test.js",
+    "seed": "node server/utils/seed.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
